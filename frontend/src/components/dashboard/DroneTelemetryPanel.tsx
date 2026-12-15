@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import type { DroneLive } from "../../features/live/useDroneLive";
 import { STALE_TELEMETRY_SECONDS } from "../../features/live/useDroneLive";
-import { batteryTone, fixed, magnitude, stateLabel, stateTone } from "./format";
+import { batteryTone, fixed, magnitude } from "./format";
 
 function Row({ label, children, tone }: { label: string; children: ReactNode; tone?: string }) {
   return (
@@ -40,7 +40,7 @@ const icons = {
 };
 
 export default function DroneTelemetryPanel({ droneId, live }: { droneId: number; live: DroneLive }) {
-  const { telemetry: t, mission, connection, telemetryAgeSeconds } = live;
+  const { telemetry: t, connection, telemetryAgeSeconds } = live;
 
   const soc = t?.battery_soc_percent ?? null;
   const horizontalDistance = magnitude(t?.pos_x_m, t?.pos_z_m);
@@ -55,11 +55,25 @@ export default function DroneTelemetryPanel({ droneId, live }: { droneId: number
         <h2 id="telemetry-title">
           Drone Telemetry <span className="panel-subtitle">Drone {droneId}</span>
         </h2>
-        <span className={`badge badge-${t ? stateTone(t.state) : "idle"}`}>{stateLabel(t?.state)}</span>
       </header>
 
       <div className="tm-grid">
-        <Card title="Battery" icon={icons.battery}>
+        <Card title="Position" >
+          <Row label="X (from pad)">{fixed(t?.pos_x_m, 2, "m")}</Row>
+          <Row label="Y (from pad)">{fixed(t?.pos_y_m, 2, "m")}</Row>
+          <Row label="Z (from pad)">{fixed(t?.pos_z_m, 2, "m")}</Row>
+          <Row label="Distance from Pad">{fixed(horizontalDistance, 2, "m")}</Row>
+        </Card>
+
+        <Card title="Motion" >
+          <Row label="Speed">{fixed(t?.speed_mps, 2, "m/s")}</Row>
+          <Row label="Velocity X">{fixed(t?.vel_x_mps, 2, "m/s")}</Row>
+          <Row label="Velocity Y">{fixed(t?.vel_y_mps, 2, "m/s")}</Row>
+          <Row label="Velocity Z">{fixed(t?.vel_z_mps, 2, "m/s")}</Row>
+          <Row label="Acceleration">{fixed(acceleration, 2, "m/s²")}</Row>
+        </Card>
+
+        <Card title="Battery" >
           <Row label="State of Charge (SoC)" tone={soc === null ? undefined : batteryTone(soc)}>
             {soc !== null && (
               <span className={`meter meter-${batteryTone(soc)}`} aria-hidden="true">
@@ -68,33 +82,16 @@ export default function DroneTelemetryPanel({ droneId, live }: { droneId: number
             )}
             {fixed(soc, 1, "%")}
           </Row>
-          <Row label="Flight State">{stateLabel(t?.state)}</Row>
-          <Row label="Mission">{mission ? `#${mission.id}` : "None"}</Row>
-          <Row label="Mission Status" tone={mission?.status === "active" ? "ok" : undefined}>
-            {mission ? mission.status[0].toUpperCase() + mission.status.slice(1) : "—"}
-          </Row>
+          <Row label="State of Health (SoH)">-</Row>
+          <Row label="Battery Cycles">-</Row>
+          <Row label="Battery ID">-</Row>
         </Card>
 
-        <Card title="Position" icon={icons.position}>
-          <Row label="X (from pad)">{fixed(t?.pos_x_m, 2, "m")}</Row>
-          <Row label="Y (from pad)">{fixed(t?.pos_y_m, 2, "m")}</Row>
-          <Row label="Z (from pad)">{fixed(t?.pos_z_m, 2, "m")}</Row>
-          <Row label="Distance to Base">{fixed(horizontalDistance, 2, "m")}</Row>
-        </Card>
-
-        <Card title="Motion" icon={icons.motion}>
-          <Row label="Speed">{fixed(t?.speed_mps, 2, "m/s")}</Row>
-          <Row label="Velocity X">{fixed(t?.vel_x_mps, 2, "m/s")}</Row>
-          <Row label="Velocity Y">{fixed(t?.vel_y_mps, 2, "m/s")}</Row>
-          <Row label="Velocity Z">{fixed(t?.vel_z_mps, 2, "m/s")}</Row>
-          <Row label="Acceleration">{fixed(acceleration, 2, "m/s²")}</Row>
-        </Card>
-
-        <Card title="Communication" icon={icons.comm}>
+        <Card title="Communications">
           <Row label="Drone Link" tone={t ? (linkUp ? "ok" : "bad") : undefined}>
             {t ? (linkUp ? "Connected" : "Lost") : "—"}
           </Row>
-          <Row label="Station Stream" tone={connection === "connected" ? "ok" : "warn"}>
+          <Row label="Control Station Link" tone={connection === "connected" ? "ok" : "warn"}>
             {live.connectionMessage}
           </Row>
           <Row label="Last Update">

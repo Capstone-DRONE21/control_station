@@ -3,6 +3,8 @@ import { logout } from "../../features/auth/api";
 import { useDroneLive } from "../../features/live/useDroneLive";
 import DroneTelemetryPanel from "../../components/dashboard/DroneTelemetryPanel";
 import LiveViewPanel from "../../components/dashboard/LiveViewPanel";
+import ChargingSchedulePanel from "../../components/dashboard/ChargingSchedulePanel";
+import LogPanel from "../../components/dashboard/LogPanel";
 import "./DashboardPage.css";
 
 // The demo replay (backend/app/demo/csv_importer.py) streams its mission as drone 2.
@@ -32,10 +34,6 @@ export default function DashboardPage({ onLogout }: { onLogout: () => void }) {
       <header className="dashboard-header">
         <h1>Control Station - Dashboard</h1>
         <div className="dashboard-status">
-          <span className={`system-status ${online ? "is-online" : "is-offline"}`} role="status">
-            <span className="status-dot" aria-hidden="true" />
-            {online ? "Systems Online" : live.connectionMessage}
-          </span>
           <span className="dashboard-divider" aria-hidden="true" />
           <time className="dashboard-clock" dateTime={clock.toISOString()}>
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></svg>
@@ -52,6 +50,8 @@ export default function DashboardPage({ onLogout }: { onLogout: () => void }) {
       <main className="dashboard-grid">
         <DroneTelemetryPanel droneId={DEMO_DRONE_ID} live={live} />
         <LiveViewPanel droneId={DEMO_DRONE_ID} live={live} />
+        <ChargingSchedulePanel droneId={DEMO_DRONE_ID} live={live} />
+        <LogPanel />
       </main>
     </div>
   );

@@ -11,3 +11,4 @@ __pycache__/
 .DS_Store
 backend/data/*
 backend/logs/*
+assets-source/
